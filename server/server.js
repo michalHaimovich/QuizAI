@@ -3,11 +3,6 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const errorHandler = require('./middlewares/ErrorHandler');
-// בתוך src/server.js 
-const swaggerUi = require('swagger-ui-express');
-
-// במקום swagger.json, נייבא את הקובץ האוטומטי:
-const swaggerDocument = require('./swagger-output.json');
 
 // ייבוא הראוטים
 const userRoutes = require('./Routs/UserRoute');
@@ -29,7 +24,6 @@ app.use('/api/users', userRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/attempts', attemptRoutes);
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use(errorHandler);
 

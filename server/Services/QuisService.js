@@ -158,7 +158,26 @@ class QuizService {
     });
 
     const score = Math.round((successCount / quiz.questions.length) * 100);
-    let feedback = score >= 80 ? 'עבודה מצוינת!' : 'מומלץ לחזור על החומר.';
+    let feedback = 'עבודה מצוינת!'; // ברירת מחדל
+    
+    try {
+      // פנייה לשרת הפייתון החדש לקבלת הפידבק האמיתי מה-AI
+      const PYTHON_SERVER_URL = process.env.PYTHON_SERVER_URL || 'http://localhost:8000';
+      const aiResponse = await axios.post(`${PYTHON_SERVER_URL}/evaluate_quiz`, {
+        topic: quiz.topic,
+        difficulty: quiz.difficulty,
+        questions: quiz.questions, // מערך השאלות המלא מה-DB
+        userAnswers: userAnswers   // מערך התשובות שהמשתמש ענה
+      });
+      
+      if (aiResponse.data && aiResponse.data.feedback) {
+        feedback = aiResponse.data.feedback; // המשוב המדויק מ-Gemini
+      }
+    } catch (error) {
+      console.error('⚠️ לא ניתן היה ליצור פידבק מותאם אישית מה-AI, משתמש בפידבק גנרי:', error.message);
+      // fallback למקרה ששרת הפייתון כבוי
+      feedback = score >= 80 ? 'עבודה מצוינת! שליטה טובה בחומר.' : 'מומלץ לחזור על הנושאים הפחות ברורים.';
+    }
 
     const attemptData = {
       userId: requestingUser.id,
