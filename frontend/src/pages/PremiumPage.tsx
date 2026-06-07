@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Crown, CheckCircle2, ShieldCheck, X, CreditCard, Loader2, Sparkles, XCircle } from 'lucide-react';
 import { DashboardLayout } from '../components/common/DashboardLayout';
 import apiClient from '../api/axiosClient';
+import { useAuth } from '../context/AuthContext';
 
 const paymentSchema = z.object({
   cardNumber: z.string().regex(/^\d{16}$/, "מספר כרטיס חייב להכיל בדיוק 16 ספרות"),
@@ -23,8 +24,7 @@ type PaymentResult = {
 
 export const PremiumPage = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(JSON.parse(sessionStorage.getItem('user') || '{}'));
-  
+  const { user, updateUser } = useAuth();  
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -45,7 +45,7 @@ export const PremiumPage = () => {
       if (response.data.success) {
         sessionStorage.setItem('token', response.data.token);
         sessionStorage.setItem('user', JSON.stringify(response.data.data));
-        setUser(response.data.data); 
+        updateUser(response.data.data); 
         
         // במקום לסגור את המודאל, אנחנו משנים את התוכן שלו למסך הצלחה!
         setPaymentResult({ 
@@ -76,7 +76,7 @@ export const PremiumPage = () => {
       <div className="max-w-5xl mx-auto py-8">
         
         {/* במקרה שהלקוח כבר שילם מראש והוא פרימיום */}
-        {user.role === 'premium' ? (
+        {user?.role === 'premium' ? (
           <div className="bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-3xl p-12 text-center text-gray-900 shadow-2xl relative overflow-hidden">
             <div className="relative z-10 flex flex-col items-center">
               <Crown size={80} className="mb-6 animate-bounce" />

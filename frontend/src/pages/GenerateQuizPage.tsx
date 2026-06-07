@@ -6,11 +6,13 @@ import { z } from 'zod';
 import { BrainCircuit, Sparkles, Search, Crown, AlertTriangle, X, Lock, Globe, Loader2, ArrowRight } from 'lucide-react';
 import { DashboardLayout } from '../components/common/DashboardLayout';
 import apiClient from '../api/axiosClient';
+import { useAuth } from '../context/AuthContext';
 
 // סכמת הוולידציה (תואמת לשרת)
 const generateSchema = z.object({
     topic: z.string().min(2, "הנושא חייב להכיל לפחות 2 תווים"),
     difficulty: z.enum(['easy', 'normal', 'hard', 'expert']),
+    questionNumber: z.number().min(1).max(10).optional(), // אפשרות לבחור כמה שאלות (ברירת מחדל 10)
     isPublic: z.boolean().optional() // שליטה בפרטיות (לפרימיום בלבד)
 });
 
@@ -18,8 +20,8 @@ type GenerateFormData = z.infer<typeof generateSchema>;
 
 export const GenerateQuizPage = () => {
     const navigate = useNavigate();
-    const user = JSON.parse(sessionStorage.getItem('user') || '{}');
-    const isPremium = user.role === 'premium' || user.role === 'admin';
+    const { user } = useAuth();
+    const isPremium = user?.role === 'premium' || user?.role === 'admin';
 
     const [isGenerating, setIsGenerating] = useState(false);
     const [generalError, setGeneralError] = useState<string | null>(null);
@@ -32,11 +34,13 @@ export const GenerateQuizPage = () => {
         resolver: zodResolver(generateSchema),
         defaultValues: {
             difficulty: 'normal',
+            questionNumber: 5,
             isPublic: true // ברירת מחדל: ציבורי
         }
     });
 
     const isPublicSelection = watch('isPublic');
+    const questionNumberSelection = watch('questionNumber');
 
     // פונקציית השליחה לשרת
     const onSubmit = async (data: GenerateFormData, forceCreate = false) => {

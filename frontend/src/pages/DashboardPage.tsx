@@ -1,11 +1,12 @@
 import React from 'react';
+import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { Crown, Sparkles, Search, ArrowLeft } from 'lucide-react';
 import { DashboardLayout } from '../components/common/DashboardLayout';
 
 export const DashboardPage = () => {
-  const userData = JSON.parse(sessionStorage.getItem('user') || '{}');
-  const firstName = userData.name ? userData.name.split(' ')[0] : 'חבר';
+  const { user } = useAuth();
+  const firstName = user?.name ? user.name.split(' ')[0] : 'חבר';
 
   return (
     <DashboardLayout>

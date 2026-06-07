@@ -10,6 +10,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, LineChart, Line, CartesianGrid
 } from 'recharts';
+import { useAuth } from '../context/AuthContext';
 
 // סכמת ולידציה מעודכנת המאפשרת גם מחרוזת ריקה במקרה שהאימייל לא חובה
 const updateProfileSchema = z.object({
@@ -19,7 +20,7 @@ const updateProfileSchema = z.object({
 type UpdateFormData = z.infer<typeof updateProfileSchema>;
 
 export const ProfilePage = () => {
-  const [user, setUser] = useState(JSON.parse(sessionStorage.getItem('user') || '{}'));
+  const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState('');
   
@@ -33,7 +34,7 @@ export const ProfilePage = () => {
 
   const { register, handleSubmit, formState: { errors } } = useForm<UpdateFormData>({
     resolver: zodResolver(updateProfileSchema),
-    defaultValues: { name: user.name, email: user.email }
+    defaultValues: { name: user?.name, email: user?.email }
   });
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export const ProfilePage = () => {
       // אם Axios לא זרק שגיאה - הבקשה עברה בהצלחה. נעדכן את הסטייט וה-Session
       const updatedUser = { ...user, ...data };
       sessionStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
+      updateUser(updatedUser);
       setIsEditing(false); 
       
     } catch (error: any) {
@@ -163,15 +164,15 @@ export const ProfilePage = () => {
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-6">
               <div className="w-24 h-24 bg-gradient-to-tr from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-lg">
-                {user.name.charAt(0)}
+                {user?.name.charAt(0)}
               </div>
               <div>
-                <h1 className="text-3xl font-extrabold text-gray-900">{user.name}</h1>
-                <p className="text-gray-500">{user.email}</p>
+                <h1 className="text-3xl font-extrabold text-gray-900">{user?.name}</h1>
+                <p className="text-gray-500">{user?.email}</p>
                 {/* הטלפון נשאר רק בתצוגה במידה והוא קיים, אך לא ניתן לעריכה */}
-                {user.phone && <p className="text-gray-400 text-sm mt-1">{user.phone}</p>}
+                {user?.phone && <p className="text-gray-400 text-sm mt-1">{user.phone}</p>}
                 <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-sm font-bold">
-                  {user.role === 'premium' ? <><Crown size={14} className="text-yellow-500"/> Premium</> : 'משתמש רגיל'}
+                  {user?.role === 'premium' ? <><Crown size={14} className="text-yellow-500"/> Premium</> : 'משתמש רגיל'}
                 </div>
               </div>
             </div>
@@ -288,7 +289,7 @@ export const ProfilePage = () => {
                 <Crown className="text-yellow-500" /> אנליטיקה מתקדמת (Premium)
               </h2>
 
-              {user.role !== 'premium' && (
+              {user?.role !== 'premium' && (
                 <div className="absolute inset-0 top-12 z-10 bg-white/60 backdrop-blur-sm rounded-3xl flex flex-col items-center justify-center border border-yellow-200">
                   <Crown size={48} className="text-yellow-500 mb-4" />
                   <h3 className="text-2xl font-black text-gray-900 mb-2">תוכן בלעדי ל-Premium</h3>
@@ -298,7 +299,7 @@ export const ProfilePage = () => {
                 </div>
               )}
 
-              <div className={`grid md:grid-cols-2 gap-8 ${user.role !== 'premium' ? 'opacity-30 pointer-events-none' : ''}`}>
+              <div className={`grid md:grid-cols-2 gap-8 ${user?.role !== 'premium' ? 'opacity-30 pointer-events-none' : ''}`}>
                 <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                   <h3 className="font-bold text-gray-700 mb-6 text-center flex items-center justify-center gap-2"><Target size={20}/> ממוצע לפי רמת קושי</h3>
                   <div className="h-64">
