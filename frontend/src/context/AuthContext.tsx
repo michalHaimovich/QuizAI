@@ -1,7 +1,7 @@
-import React, { createContext, useState, useContext, type ReactNode } from 'react';
+import { createContext, useState, useContext, type ReactNode } from 'react';
 // 1. הגדרת המבנה של מה שאנחנו שומרים בבועה שלנו
 interface User {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   role: string;

@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { Crown, Sparkles, Search, ArrowLeft } from 'lucide-react';
@@ -84,7 +84,7 @@ export const DashboardPage = () => {
           <div className="flex-1 w-full flex justify-center">
             {/* אילוסטרציה מצוירת של חיפוש במאגר */}
             <img 
-              src="https://img.freepik.com/free-vector/folder-concept-illustration_114360-3081.jpg?w=800" 
+              src="/undraw_ai-agent_pdkp.png" 
               alt="איור של אדם מחפש בקבצים" 
               className="w-full max-w-md drop-shadow-2xl hover:scale-105 transition-transform duration-500 mix-blend-multiply"
             />
@@ -121,9 +121,8 @@ export const DashboardPage = () => {
             </div>
           </div>
           <div className="flex-1 w-full flex justify-center relative z-10">
-            {/* אילוסטרציה מצוירת של ניצחון/פרימיום */}
             <img 
-              src="https://img.freepik.com/free-vector/premium-award-concept-illustration_114360-8451.jpg?w=800" 
+              src='/IQ.png' 
               alt="איור מצויר של גביע פרימיום" 
               className="w-full max-w-md drop-shadow-2xl hover:scale-105 transition-transform duration-500"
             />

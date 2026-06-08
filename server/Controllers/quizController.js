@@ -7,7 +7,6 @@ class QuizController {
   // GET: Fetch quizzes 
   getQuizzes = async (req, res, next) => {
     try {
-      // כאן זה מושלם - שלחת את req.user!
       const result = await QuizService.getFilteredQuizzes(req.query, req.user);
 
       res.status(200).json({ 

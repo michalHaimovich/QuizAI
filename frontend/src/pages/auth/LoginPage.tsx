@@ -6,6 +6,10 @@ import axiosInstance from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import { Navbar } from '../../components/common/navbar';
 
+// 🌟 ייבוא ה-Hook שיצרנו מה-Context
+// (ייתכן שתצטרכי להתאים את מספר הנקודות בנתיב לפי מיקום הקובץ בתיקיות שלך)
+import { useAuth } from '../../context/AuthContext'; 
+
 // 1. הגדרת סכמת הולידציה
 const loginSchema = z.object({
   email: z.string().min(1, 'חובה להזין אימייל').email('כתובת אימייל לא תקינה'),
@@ -18,6 +22,9 @@ export const LoginPage: React.FC = () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+
+  // 🌟 שואבים את פונקציית ההתחברות הגלובלית מה-Context שלנו
+  const { loginUser } = useAuth();
 
   // 2. אתחול הטופס
   const {
@@ -40,11 +47,13 @@ export const LoginPage: React.FC = () => {
       });
 
       if (response.data.success && response.data.token) {
-        // 4. שמירת הטוקן ופרטי המשתמש ב-sessionStorage
-        sessionStorage.setItem('token', response.data.token);
-        sessionStorage.setItem('user', JSON.stringify(response.data.user));
+        
+        // 🌟 התיקון המרכזי: 
+        // במקום לכתוב רק ל-sessionStorage, אנחנו מפעילים את הפונקציה מה-Context.
+        // היא תדאג גם לשמור ב-session וגם לעדכן את כל האפליקציה בבת אחת!
+        loginUser(response.data.user, response.data.token);
 
-        // 🌟 התיקון המרכזי: ניתוב מפוצל לפי תפקיד המשתמש (Role-Based Routing)
+        // 🌟 ניתוב מפוצל לפי תפקיד המשתמש (Role-Based Routing)
         if (response.data.user && response.data.user.role === 'admin') {
           navigate('/admin'); // מנהל מועבר ישירות אל פאנל המנהל
         } else {
@@ -52,7 +61,7 @@ export const LoginPage: React.FC = () => {
         }
       }
     } catch (error: any) {
-      // תפיסת שגיאות שחזרו מהשרת (תומך גם ב-message וגם ב-error מה-backend)
+      // תפיסת שגיאות שחזרו מהשרת
       if (error.response && error.response.data) {
         setServerError(error.response.data.message || error.response.data.error || 'פרטי ההתחברות שגויים');
       } else {

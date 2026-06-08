@@ -7,25 +7,32 @@ class QuizService {
   async getFilteredQuizzes(queryParams = {}, requestingUser) {
     const filters = {};
 
-    if (queryParams.topic) filters.topic = { $regex: queryParams.topic, $options: 'i' }; 
+    if (queryParams.topic) filters.topic = { $regex: queryParams.topic, $options: 'i' };
     if (queryParams.difficulty) filters.difficulty = queryParams.difficulty;
-    
+
     if (requestingUser.role !== 'admin') {
       const mongoose = require('mongoose');
-      
+
       const userIdStr = requestingUser.id || requestingUser._id;
       const userObjectId = new mongoose.Types.ObjectId(userIdStr);
-
-      filters.$or = [
-        { creator: userObjectId },
-        { isPublic: true }        
-      ];
+      
+      if (queryParams.creator && queryParams.creator == userObjectId) {
+        filters.creator = queryParams.creator;
+      }
+      else {
+        filters.$or = [
+          { creator: userObjectId },
+          { isPublic: true }
+        ];
+      }
     }
+    if(requestingUser.role === 'admin' && queryParams.creator)
+      filters.creator = queryParams.creator;
 
     const page = parseInt(queryParams.page) || 1;
     const limit = parseInt(queryParams.limit) || 10;
 
-    const {quizzes , totalCount} = await QuizRepository.findQuizzes(filters , page , limit);
+    const { quizzes, totalCount } = await QuizRepository.findQuizzes(filters, page, limit);
 
     return {
       data: quizzes,
@@ -38,9 +45,9 @@ class QuizService {
   async getQuizById(quizId, requestingUser) {
     const quiz = await QuizRepository.findById(quizId);
     if (!quiz) {
-      throw new Error('המבחן המבוקש לא נמצא במערכת'); 
+      throw new Error('המבחן המבוקש לא נמצא במערכת');
     }
-    const creatorId =  quiz.creator._id.toString() ;
+    const creatorId = quiz.creator._id.toString();
 
     if (requestingUser.role !== 'admin' && creatorId !== requestingUser.id && !quiz.isPublic) {
       throw new Error('אין לך הרשאה לצפות במבחן זה');
@@ -49,7 +56,7 @@ class QuizService {
     return quiz;
   }
 
-  async getOrGenerateQuiz(topic, difficulty, forceCreate = false, isPublicRequest ,requestingUser) {        
+  async getOrGenerateQuiz(topic, difficulty, forceCreate = false, isPublicRequest, requestingUser) {
     if (requestingUser.role !== 'admin') {
       // Calculate the start of the current calendar month
       const now = new Date();
@@ -70,25 +77,25 @@ class QuizService {
     }
 
     // B. CACHE CHECK (Only if forceCreate is false)
-   // B. CACHE CHECK (Only if forceCreate is false)
+    // B. CACHE CHECK (Only if forceCreate is false)
     if (!forceCreate) {
       // מקבלים את האובייקט המלא מהסינון (שכולל את פרטי הדפדוף)
       const existingQuizzesResult = await this.getFilteredQuizzes({ topic, difficulty }, requestingUser);
-      
+
       const existingCount = existingQuizzesResult.totalItems || 0;
 
       if (existingCount > 0) {
         // ניצור שגיאה ייעודית שמעבירה נתונים למערכת תפיסת השגיאות
         const conflictError = new Error('EXISTING_QUIZZES_FOUND');
         conflictError.status = 409; // סטטוס של קונפליקט / דורש החלטה
-        conflictError.details = { count: existingCount }; 
+        conflictError.details = { count: existingCount };
         throw conflictError;
       }
     }
 
     // C. GENERATE VIA AI
     let finalIsPublic;
-    
+
     if (requestingUser.role === 'user') {
       // כפייה מוחלטת: משתמש רגיל תמיד, אבל תמיד, מייצר מבחן ציבורי
       finalIsPublic = true;
@@ -103,13 +110,13 @@ class QuizService {
     const newQuizData = {
       topic,
       difficulty,
-      creator: requestingUser.id, 
+      creator: requestingUser.id,
       questions: generatedQuestions,
       isPublic: finalIsPublic // <--- שומרים את ההחלטה במסד הנתונים
     };
 
     return await QuizRepository.create(newQuizData);
-  
+
   }
 
   // 4. UPDATE: Secure Update
@@ -118,7 +125,7 @@ class QuizService {
 
     const creatorId = quiz.creator._id ? quiz.creator._id.toString() : quiz.creator.toString();
     // ENFORCE WRITE AUTHORIZATION: Only the creator or a manager can modify
-    if (requestingUser.role !== 'admin' && creatorId!== requestingUser.id) {
+    if (requestingUser.role !== 'admin' && creatorId !== requestingUser.id) {
       throw new Error('אין לך הרשאה לעדכן מבחן זה');
     }
 
@@ -141,7 +148,7 @@ class QuizService {
   // 6. SUBMIT & EVALUATE
   async evaluateQuizAndSaveAttempt(quizId, requestingUser, userAnswers) {
     const quiz = await this.getQuizById(quizId, requestingUser);
-    
+
     let successCount = 0;
     let failCount = 0;
     let skippedCount = 0;
@@ -159,7 +166,7 @@ class QuizService {
 
     const score = Math.round((successCount / quiz.questions.length) * 100);
     let feedback = 'עבודה מצוינת!'; // ברירת מחדל
-    
+
     try {
       // פנייה לשרת הפייתון החדש לקבלת הפידבק האמיתי מה-AI
       const PYTHON_SERVER_URL = process.env.PYTHON_SERVER_URL || 'http://localhost:8000';
@@ -169,7 +176,7 @@ class QuizService {
         questions: quiz.questions, // מערך השאלות המלא מה-DB
         userAnswers: userAnswers   // מערך התשובות שהמשתמש ענה
       });
-      
+
       if (aiResponse.data && aiResponse.data.feedback) {
         feedback = aiResponse.data.feedback; // המשוב המדויק מ-Gemini
       }
@@ -193,11 +200,11 @@ class QuizService {
   }
 
   // Mock LLM function
- async _callLLM(topic, difficulty) {
+  async _callLLM(topic, difficulty) {
     try {
       // הגדרת כתובת השרת שבו רץ קוד הפייתון שלך (למשל localhost בפורט 8000)
       const PYTHON_SERVER_URL = process.env.PYTHON_SERVER_URL || 'http://localhost:8000';
-      
+
       const response = await axios.post(`${PYTHON_SERVER_URL}/generate_quiz`, {
         topic: topic,
         difficulty: difficulty,
@@ -208,16 +215,16 @@ class QuizService {
       if (response.data && Array.isArray(response.data)) {
         return response.data;
       }
-      
+
       throw new Error('מבנה נתונים לא תקין התקבל משרת ה-AI');
     } catch (error) {
       // במקום להדפיס רק "Status code 500", נחלץ את הודעת השגיאה המדויקת שפייתון שלח
-      const errorMessage = error.response && error.response.data 
-                            ? error.response.data.detail 
-                            : error.message;
-                            
+      const errorMessage = error.response && error.response.data
+        ? error.response.data.detail
+        : error.message;
+
       console.error('❌ שגיאה משרת ה-AI (Python):', errorMessage);
-      
+
       return [
         {
           questionText: `שאלה זמנית בנושא ${topic} (שרת ה-AI החזיר שגיאה: ${errorMessage})`,

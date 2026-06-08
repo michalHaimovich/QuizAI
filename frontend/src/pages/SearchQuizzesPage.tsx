@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter, PlayCircle, BookOpen, Globe, Lock, Loader2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { DashboardLayout } from '../components/common/DashboardLayout';
@@ -17,7 +17,6 @@ interface Quiz {
 export const SearchQuizzesPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const currentUser = user!;
   // ניהול מצבי נתונים
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,6 +41,7 @@ export const SearchQuizzesPage = () => {
         const params = new URLSearchParams();
         if (searchTopic) params.append('topic', searchTopic);
         if (selectedDifficulty) params.append('difficulty', selectedDifficulty);
+        if (showOnlyMine) params.append('creator' , user?._id! )
         params.append('page', currentPage.toString());
         params.append('limit', '9'); // נבקש 9 מבחנים בכל עמוד (מתאים לתצוגת גריד 3x3)
 
@@ -59,13 +59,8 @@ export const SearchQuizzesPage = () => {
     }, 500); // המתנה של חצי שנייה
 
     return () => clearTimeout(delayDebounceFn); // ניקוי הטיימר אם המשתמש ממשיך להקליד
-  }, [searchTopic, selectedDifficulty, currentPage]);
+  }, [searchTopic, selectedDifficulty, currentPage , showOnlyMine]);
 
-  // סינון צד-לקוח עבור "המבחנים שלי" 
-  // (מכיוון שהשרת לא תומך כרגע בפרמטר isMine דרך ה-Query, נסנן את התוצאות שחזרו)
-  const displayedQuizzes = showOnlyMine
-    ? quizzes.filter(q => q.creator === currentUser.id || q.creator?._id === currentUser.id)
-    : quizzes;
 
   // תרגום רמות הקושי לתצוגה
   const diffTranslation: Record<string, string> = {
@@ -132,7 +127,7 @@ export const SearchQuizzesPage = () => {
               <input
                 type="checkbox"
                 checked={showOnlyMine}
-                onChange={(e) => setShowOnlyMine(e.target.checked)}
+                onChange={(e) =>{ setShowOnlyMine(e.target.checked); setCurrentPage(1);}}
                 className="sr-only peer"
               />
               <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
@@ -150,7 +145,7 @@ export const SearchQuizzesPage = () => {
           <div className="bg-red-50 text-red-600 p-6 rounded-2xl text-center font-bold border border-red-200">
             {error}
           </div>
-        ) : displayedQuizzes.length === 0 ? (
+        ) : quizzes.length === 0 ? (
           <div className="bg-white p-16 rounded-3xl border border-gray-100 text-center shadow-sm">
             <Search size={64} className="mx-auto text-gray-300 mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">לא נמצאו תוצאות</h2>
@@ -160,7 +155,7 @@ export const SearchQuizzesPage = () => {
           <>
             {/* רשת כרטיסיות המבחנים */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayedQuizzes.map((quiz) => (
+              {quizzes.map((quiz) => (
                 <div key={quiz._id} className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-gray-100 flex flex-col overflow-hidden group">
 
                   {/* האדר הכרטיסייה (חיווי פרטיות ורמת קושי) */}
