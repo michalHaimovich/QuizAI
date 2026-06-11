@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,10 +16,9 @@ const registerSchema = z.object({
   age: z.number().min(10, 'Must be at least 10 years old').max(120).optional(),
 });
 
-// Infer the TypeScript type from the Zod schema
 type RegisterFormData = z.infer<typeof registerSchema>;
 
-export const RegisterPage: React.FC = () => {
+export const RegisterPage= () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();

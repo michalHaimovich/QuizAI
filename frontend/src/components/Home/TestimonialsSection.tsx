@@ -1,6 +1,5 @@
-import React from 'react';
 
-export const TestimonialsSection: React.FC = () => {
+export const TestimonialsSection= () => {
   const testimonials = [
     {
       quote: "המערכת חסכה לי עשרות שעות של הכנת שאלות תרגול לפני תקופת המבחנים. הבינה המלאכותית פשוט מדויקת להפליא!",

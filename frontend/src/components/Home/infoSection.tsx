@@ -1,6 +1,5 @@
-import React from 'react';
 
-export const InfoSection: React.FC = () => {
+export const InfoSection = () => {
   return (
     <div className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +24,7 @@ export const InfoSection: React.FC = () => {
             {/* תמונת מוח מואר טכנולוגי */}
             <img 
               className="rounded-xl drop-shadow-2xl hover:scale-105 transition duration-500 object-cover h-96 w-full" 
-              src="https://images.unsplash.com/photo-1674027444485-cec3da58eef4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+              src="/brain-networks-artificial-intelligence-concept.jpg" 
               alt="מוח דיגיטלי ובינה מלאכותית" 
             />
           </div>

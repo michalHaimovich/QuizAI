@@ -8,12 +8,11 @@ import { DashboardLayout } from '../components/common/DashboardLayout';
 import apiClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 
-// סכמת הוולידציה (תואמת לשרת)
 const generateSchema = z.object({
     topic: z.string().min(2, "הנושא חייב להכיל לפחות 2 תווים"),
     difficulty: z.enum(['easy', 'normal', 'hard', 'expert']),
-    questionNumber: z.number().min(1).max(10).optional(), // אפשרות לבחור כמה שאלות (ברירת מחדל 10)
-    isPublic: z.boolean().optional() // שליטה בפרטיות (לפרימיום בלבד)
+    questionNumber: z.number().min(1).max(10).optional(),
+    isPublic: z.boolean().optional()
 });
 
 type GenerateFormData = z.infer<typeof generateSchema>;
@@ -40,7 +39,6 @@ export const GenerateQuizPage = () => {
     });
 
     const isPublicSelection = watch('isPublic');
-    const questionNumberSelection = watch('questionNumber');
 
     // פונקציית השליחה לשרת
     const onSubmit = async (data: GenerateFormData, forceCreate = false) => {

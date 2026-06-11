@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { LayoutDashboard, Users, BookOpen, BarChart3, ShieldAlert, LogOut } from 'lucide-react';
 import { AdminOverview } from '../../components/admin/AdminOverview';
 import { AdminUsersTab } from '../../components/admin/AdminUsersTab';

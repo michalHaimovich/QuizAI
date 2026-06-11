@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import axiosInstance from 'axios'; 
+import axiosInstance from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import { Navbar } from '../../components/common/navbar';
-
-// 🌟 ייבוא ה-Hook שיצרנו מה-Context
-// (ייתכן שתצטרכי להתאים את מספר הנקודות בנתיב לפי מיקום הקובץ בתיקיות שלך)
-import { useAuth } from '../../context/AuthContext'; 
+import { useAuth } from '../../context/AuthContext';
 
 // 1. הגדרת סכמת הולידציה
 const loginSchema = z.object({
@@ -18,15 +15,13 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-export const LoginPage: React.FC = () => {
+export const LoginPage = () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  // 🌟 שואבים את פונקציית ההתחברות הגלובלית מה-Context שלנו
   const { loginUser } = useAuth();
 
-  // 2. אתחול הטופס
   const {
     register,
     handleSubmit,
@@ -47,15 +42,9 @@ export const LoginPage: React.FC = () => {
       });
 
       if (response.data.success && response.data.token) {
-        
-        // 🌟 התיקון המרכזי: 
-        // במקום לכתוב רק ל-sessionStorage, אנחנו מפעילים את הפונקציה מה-Context.
-        // היא תדאג גם לשמור ב-session וגם לעדכן את כל האפליקציה בבת אחת!
         loginUser(response.data.user, response.data.token);
-
-        // 🌟 ניתוב מפוצל לפי תפקיד המשתמש (Role-Based Routing)
         if (response.data.user && response.data.user.role === 'admin') {
-          navigate('/admin'); // מנהל מועבר ישירות אל פאנל המנהל
+          navigate('/admin');
         } else {
           navigate('/dashboard'); // משתמש רגיל או פרימיום מועבר ל-Dashboard הרגיל
         }

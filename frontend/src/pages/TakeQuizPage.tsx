@@ -369,5 +369,3 @@ export const TakeQuizPage = () => {
   );
 };
 
-// לא לשכוח להוסיף את הראוט בקובץ App.tsx:
-// <Route path="/dashboard/quiz/:id" element={<ProtectedRoute><TakeQuizPage /></ProtectedRoute>} />

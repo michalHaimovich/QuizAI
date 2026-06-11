@@ -137,7 +137,6 @@ class QuizService {
     const quiz = await this.getQuizById(quizId, requestingUser);
 
     const creatorId = quiz.creator._id ? quiz.creator._id.toString() : quiz.creator.toString();
-    // ENFORCE WRITE AUTHORIZATION: Only the creator or a manager can delete
     if (requestingUser.role !== 'admin' && creatorId !== requestingUser.id) {
       throw new Error('אין לך הרשאה למחוק מבחן זה');
     }

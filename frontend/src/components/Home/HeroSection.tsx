@@ -1,7 +1,6 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
-export const HeroSection: React.FC = () => {
+export const HeroSection = () => {
   return (
     <div className="relative bg-gray-50 pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
