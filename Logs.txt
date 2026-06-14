@@ -1,0 +1,11 @@
+server:
+MONGO_URI=mongodb+srv://michalHaimovich:trbc0684@cluster0.jrgvsec.mongodb.net/smartquiz?retryWrites=true&w=majority
+PORT=5000
+JWT_SECRET = nhfk20jhhnuch13hz6xhuui06
+
+
+python server:
+GEMINI_KEY=AIzaSyCDQBD2sE53dGSG5f7NvktiCozrCHdM97k
+
+for tovy and yehudit:
+https://github.com/ystroh/Node.jsAndRactProject.git
